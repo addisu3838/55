@@ -1,0 +1,149 @@
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+body{background:var(--color-background-tertiary,#f0f5f8);color:var(--color-text-primary);min-height:100vh;}
+.app{max-width:600px;margin:0 auto;background:var(--color-background-primary);min-height:100vh;display:flex;flex-direction:column;}
+.content{flex:1;overflow-y:auto;padding-bottom:90px;}
+.floating-footer{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;z-index:1000;}
+.tabs{padding:5px;border-radius:59px;display:flex;gap:6px;box-shadow:0 4px 20px rgba(0,120,255,0.15);background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);}
+.nav-btn{background:rgba(0,119,255,0.08);border:0.5px solid rgba(0,119,255,0.2);color:var(--color-text-primary);padding:10px 28px;border-radius:150px;font-size:14px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;justify-content:center;transition:all 0.2s;}
+.nav-btn.active{background:#0077ff;color:white;transform:scale(1.05);}
+.nav-btn:active{transform:scale(0.95);}
+
+/* Income Table */
+.table-container{padding:8px 6px;}
+.mobile-table{width:100%;border-collapse:collapse;background:var(--color-background-primary);border-radius:18px;overflow:hidden;font-size:13px;}
+.mobile-table th{color:white;font-weight:500;font-size:12px;padding:14px 6px;text-align:left;background:#1e2b37;}
+.mobile-table td{padding:11px 6px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle;background:var(--color-background-primary);color:var(--color-text-primary);}
+.mobile-table tr:last-child td{border-bottom:none;}
+.bill-highlight td{background:#e8f5e9!important;font-size:14px;font-weight:500;color:#1565c0;}
+.bill-section td{background:#f9f9e8!important;font-weight:500;font-size:13px;color:#5d4037;}
+.item-no{font-weight:500;color:#1e2b37;font-size:11px;background:var(--color-background-secondary);display:inline-block;padding:3px 8px;border-radius:30px;white-space:nowrap;}
+.work-description{font-size:13px;line-height:1.45;color:var(--color-text-primary);max-width:300px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.achievement-cell{font-weight:400;color:var(--color-text-secondary);text-align:right;font-size:12px;white-space:nowrap;}
+.income-value{color:#27ae60;font-weight:500;font-size:12px;text-align:right;white-space:nowrap;}
+.total-row td{background:var(--color-background-secondary)!important;font-weight:500;}
+
+/* Cost Tab */
+.comparison-dashboard{padding:16px;background:var(--color-background-primary);}
+.col-chart-wrap{background:var(--color-background-primary);border-radius:12px;padding:16px;margin:0 0 16px;border:0.5px solid var(--color-border-tertiary);}
+.chart-title{font-size:14px;font-weight:500;margin-bottom:16px;color:var(--color-text-primary);}
+.col-chart{display:flex;align-items:flex-end;justify-content:space-around;gap:6px;height:200px;padding:20px 0 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.col-wrapper{display:flex;flex-direction:column;align-items:center;flex:1;}
+.col-bar{width:70%;background:linear-gradient(180deg,#4caf50,#8bc34a);border-radius:6px 6px 0 0;min-height:4px;border:0.5px solid #2e7d32;position:relative;}
+.col-value{font-size:11px;font-weight:500;margin-top:4px;color:#e65100;}
+.col-label{font-size:11px;font-weight:400;margin-top:6px;color:var(--color-text-secondary);text-align:center;}
+.cost-table{width:100%;border-collapse:collapse;background:var(--color-background-primary);border-radius:18px;overflow:hidden;border:0.5px solid var(--color-border-tertiary);margin-bottom:16px;}
+.cost-table th{background:#5c6bc0;color:white;padding:14px 12px;text-align:left;font-weight:500;font-size:13px;}
+.cost-table td{padding:12px;border-bottom:0.5px solid var(--color-border-tertiary);font-weight:400;color:var(--color-text-primary);}
+.cost-table tr:last-child td{border-bottom:none;}
+.cost-table .total-row td{background:#2c3e50;color:white;font-weight:500;}
+.fade-in{animation:fadeIn 0.25s ease;}
+@keyframes fadeIn{from{opacity:0.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="app">
+  <div class="content" id="contentContainer"></div>
+  <div class="floating-footer">
+    <div class="tabs">
+      <button class="nav-btn active" data-tab="income">📅 Income</button>
+      <button class="nav-btn" data-tab="cost">📊 Cost</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const projectData=[
+  {itemNo:"BILL A",description:"GENERAL ITEMS",isBillSection:true,isHighlightBill:true},
+  {itemNo:"1.12.8",description:"Allow for supplying temporary electricity, water, telephone and other utility bills for the supervisor's and contractor's including connection, distribution system for the work, internal arrangements and all payment to the authorities for connections.",achievement:0.72,total:"9141575.07"},
+  {itemNo:"1.13.3",description:"Provisions of security",achievement:0.72,total:"1425815.47"},
+  {itemNo:"1.12",description:"Allow for expenses required for conducting compensation payment estimation such as per diem for Committee, fuel cost, printing expenses and other related expenses.",achievement:0.12,total:"425000"},
+  {itemNo:"BILL B",description:"MAIN DAM",isBillSection:true,isHighlightBill:true},
+  {itemNo:"2.3.1",description:"Fill and compaction the Core zone with clay material with max hauling distance of 5 Km",achievement:36679.05,total:"10617117.81"},
+  {itemNo:"",description:"Production of clay material",achievement:87021},
+  {itemNo:"2.4.1",description:"Fill and compaction the Shell zone with selected material, max hauling distance of 5 Km",achievement:52913.7,total:"13807300.88"},
+  {itemNo:"",description:"Production of selected material",achievement:79380},
+  {itemNo:"2.5.1",description:"Filter material (Finer) supply and fill (zone 2A)",achievement:8299.13,total:"10231167.46"},
+  {itemNo:"2.5.2",description:"Filter material (coarser) supply and fill (zone 2B)",achievement:3916,total:"4836455.80"},
+  {itemNo:"2.5.4",description:"Riprap (zone 5)",achievement:2975.94,total:"2415243.14"},
+  {itemNo:"2.6.1",description:"Fill and compaction zone 4 with Rock material",achievement:52477.76,total:"44596650.00"},
+  {itemNo:"",description:"Production of rock",achievement:58899.80},
+  {itemNo:"2.9.4",description:"Vibrating Wire Piezometer with complete accessories in embankment",achievement:3,total:"561600"},
+  {itemNo:"2.9.5",description:"Vibrating Wire settlement sensor with complete accessories",achievement:2,total:"117000"},
+  {itemNo:"2.9.8",description:"Vibrating wire cable",achievement:307.94,total:"288231.84"},
+  {itemNo:"BILL C",description:"GROUTING AND FAULT TREATMENT",isBillSection:true},
+  {itemNo:"3.A.1",description:"Mobilization and Demobilization",achievement:0.5,total:"292789.65"},
+  {itemNo:"BILL D",description:"INTAKE TOWER STRUCTURE",isBillSection:true},
+  {itemNo:"4.2.4",description:"Base slab",achievement:3.17,total:"16324.64"},
+  {itemNo:"BILL E",description:"ACCESS BRIDGE TO INTAKE TOWER",isBillSection:true},
+  {itemNo:"5.2.4",description:"Safety Hand Rail constructed out of 50mm diameter GS Pipe with 1m height for access bridge, stair and operation slab",achievement:24,total:"35236.08"},
+  {itemNo:"BILL H",description:"EMERGENCY/ESCAPE CANAL STRUCTURE",isBillSection:true},
+  {itemNo:"8.5.1",description:"C-25 concrete work including formwork",achievement:8.5,total:"45602.50"},
+  {itemNo:"8.5.3",description:"Reinforcement bars (bending, cutting & placing)",achievement:48677.76,total:"19046.36"},
+  {itemNo:"",description:"Ditch Construction"},
+  {itemNo:"11.7.1",description:"Ordinary soil excavation",achievement:156.6,total:"12935.16"},
+  {itemNo:"11.7.2",description:"Basaltic stone masonry work in cement sand mortar of 1:3 mix ratio",achievement:404.811,total:"932097.57"},
+  {itemNo:"11.7.3",description:"C-25 concrete mixing, placing, vibrating and curing for slab including formwork",achievement:32.8,total:"194254.72"},
+  {itemNo:"11.7.4",description:"Reinforcement bars of ø10mm with 150mm spacing",achievement:156.6,total:"103830.33"},
+  {itemNo:"New",description:"Reinforcement bar of Dia 12mm with 200mm spacing",achievement:3663.2,total:"250343.09"},
+  {itemNo:"11.7.6",description:"Cart away excavated material",achievement:96,total:"4304.64"},
+  {itemNo:"11.7.8",description:"Back fill with shell material around the ditch",achievement:480,total:"4304.64"}
+];
+
+const compData={
+  items:[
+    {name:'Labour',value:3697032.51,icon:'👷'},
+    {name:'Admin',value:11475708.95,icon:'🏛️'},
+    {name:'Staff',value:8985423.57,icon:'👥'},
+    {name:'Material',value:70572471.46,icon:'🧱'},
+    {name:'Machinery',value:111908472.09,icon:'🚜'},
+    {name:'Overhead',value:22559885.15,icon:'📊'}
+  ],
+  total:229198993.73
+};
+
+function fmtNum(v){if(v===undefined||v===''||v===null)return'—';let n=parseFloat(v);if(isNaN(n))return String(v);return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtShort(v){let n=parseFloat(v);if(isNaN(n))return'—';if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toFixed(0);}
+function fmtAch(v){if(v===undefined||v==='')return'—';let n=parseFloat(v);if(isNaN(n))return String(v);return n%1===0?n.toString():n.toFixed(2);}
+
+function loadIncome(){
+  const c=document.getElementById('contentContainer');
+  let rows='';let total=0;
+  projectData.forEach(item=>{
+    let rc='';
+    if(item.isBillSection)rc=item.isHighlightBill?'bill-highlight':'bill-section';
+    const inc=parseFloat(String(item.total||'').replace(/,/g,''))||0;
+    if(inc>0)total+=inc;
+    rows+=`<tr class="${rc}"><td><span class="item-no">${item.itemNo||'—'}</span></td><td><div class="work-description">${item.description}</div></td><td><div class="achievement-cell">${item.achievement?fmtAch(item.achievement):'—'}</div></td><td><div class="income-value">${item.total?fmtNum(inc):'—'}</div></td></tr>`;
+  });
+  const fmtTotal=total.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  c.innerHTML=`<div class="table-container fade-in"><table class="mobile-table"><thead><tr><th>Item No.</th><th>Work Description</th><th>Achieved</th><th>Income (Birr)</th></tr></thead><tbody>${rows}<tr class="total-row"><td colspan="3" style="text-align:right;padding:12px 6px;font-weight:500;color:var(--color-text-secondary);">ድምር ገቢ (Birr)፦</td><td style="padding:12px 6px;color:#27ae60;font-weight:500;text-align:right;">${fmtTotal}</td></tr></tbody></table></div>`;
+}
+
+function loadCost(){
+  const c=document.getElementById('contentContainer');
+  const maxV=Math.max(...compData.items.map(i=>i.value));
+  const maxH=160;
+  const cols=compData.items.map(item=>{
+    const h=Math.round((item.value/maxV)*maxH);
+    return`<div class="col-wrapper"><div class="col-bar" style="height:${h}px;"><span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;" class="col-value">${fmtShort(item.value)}</span></div><div class="col-label">${item.icon}<br>${item.name}</div></div>`;
+  }).join('');
+  const trows=compData.items.map(it=>`<tr><td><strong>${it.icon} ${it.name}</strong></td><td style="text-align:right;">${fmtNum(it.value)}</td></tr>`).join('');
+  c.innerHTML=`<div class="comparison-dashboard fade-in"><div class="col-chart-wrap"><div class="chart-title">📊 Resource Usage (Birr)</div><div class="col-chart">${cols}</div></div><table class="cost-table"><thead><tr><th>Category</th><th style="text-align:right;">Used (Birr)</th></tr></thead><tbody>${trows}<tr class="total-row"><td><strong>TOTAL USED</strong></td><td style="text-align:right;">${fmtNum(compData.total)}</td></tr></tbody></table></div>`;
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+  if(tab==='income')loadIncome();
+  else if(tab==='cost')loadCost();
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',e=>switchTab(e.currentTarget.dataset.tab));
+});
+
+loadIncome();
+})();
+</script>
